@@ -28,3 +28,32 @@ jobs:
           git rm -f mavlink-joystick-ru.patch
           git commit -m "Add Russian localization"
           git push origin HEAD:master
+build-debug:
+    name: Build signed Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build installable debug APK
+        run: ./gradlew :androidApp:assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mavlink-joystick-debug-apk
+          path: androidApp/build/outputs/apk/debug/mavlink-joystick-debug.apk
+          if-no-files-found: error
+          retention-days: 14
