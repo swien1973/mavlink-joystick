@@ -1,3 +1,11 @@
+name: Apply Russian translation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   apply-translation:
     runs-on: ubuntu-latest
@@ -11,12 +19,6 @@ jobs:
         run: |
           git apply --check mavlink-joystick-ru.patch
           git apply mavlink-joystick-ru.patch
-
-      - name: Verify Android CI already builds an installable debug APK
-        run: |
-          grep -q "Build installable debug APK" .github/workflows/android.yml
-          grep -q ":androidApp:assembleDebug" .github/workflows/android.yml
-          echo "The existing Android CI workflow already builds and uploads the installable debug APK."
 
       - name: Commit translated sources
         run: |
