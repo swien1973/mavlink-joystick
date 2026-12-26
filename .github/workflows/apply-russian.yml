@@ -1,0 +1,57 @@
+name: Apply Russian translation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-translation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Apply Russian source changes
+        run: |
+          git apply --check mavlink-joystick-ru.patch
+          git apply mavlink-joystick-ru.patch
+
+      - name: Enable installable debug APK artifact
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".github/workflows/android.yml")
+          s = p.read_text(encoding="utf-8")
+          marker = "      # The APK and AAB share the release signing configuration in Gradle.\\n      - name: Upload the signed AAB"
+          addition = (
+              "      # Build a debug APK; Android Gradle Plugin signs it automatically.\\n"
+              "      - name: Build installable debug APK\\n"
+              "        run: ./gradlew :androidApp:assembleDebug --stacktrace\\n\\n"
+              "      - name: Upload installable debug APK\\n"
+              "        uses: actions/upload-artifact@v4\\n"
+              "        with:\\n"
+              "          name: mavlink-joystick-debug-apk\\n"
+              "          path: androidApp/build/outputs/apk/debug/mavlink-joystick-debug.apk\\n"
+              "          if-no-files-found: error\\n\\n"
+              "      # The APK and AAB share the release signing configuration in Gradle.\\n"
+              "      - name: Upload the signed AAB"
+          )
+          if "Build installable debug APK" not in s:
+              if marker not in s:
+                  raise SystemExit("Expected insertion point not found in android.yml")
+              s = s.replace(marker, addition, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Commit translated sources and build workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared .github/workflows/android.yml
+          git rm -f mavlink-joystick-ru.patch
+          git commit -m "Add Russian localization and debug APK build"
+          git push origin HEAD:master
