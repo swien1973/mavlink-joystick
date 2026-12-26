@@ -1,0 +1,492 @@
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/App.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/App.kt
+@@ -115,10 +115,10 @@
+                                     horizontalArrangement = Arrangement.Center,
+                                 ) {
+                                     TextButton(onClick = onRequestLocalNetworkAccess) {
+-                                        Text("Allow local network access", color = Color.White)
++                                        Text("Разрешить доступ к локальной сети", color = Color.White)
+                                     }
+                                     TextButton(onClick = onOpenAppSettings) {
+-                                        Text("App settings", color = Color.White)
++                                        Text("Настройки приложения", color = Color.White)
+                                     }
+                                 }
+                             }
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/OrientationManager.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/OrientationManager.kt
+@@ -38,7 +38,7 @@
+     ) {
+         Icon(
+             imageVector = Icons.Default.ScreenRotation,
+-            contentDescription = "Toggle Orientation",
++            contentDescription = "Изменить ориентацию",
+         )
+     }
+ }
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/SettingsViewModel.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/SettingsViewModel.kt
+@@ -151,14 +151,14 @@
+         val componentId = parseMavlinkId(connection.droneComponentId)
+ 
+         val error = when {
+-            listenPort == null -> "Listen Port must be between 1 and 65535"
+-            componentId == null -> "Target Component ID must be between 1 and 255"
++            listenPort == null -> "Порт прослушивания должен быть от 1 до 65535"
++            componentId == null -> "ID целевого компонента должен быть от 1 до 255"
+             // While auto-detection is on these fields are disabled, so the user cannot correct them
+             // here. Keep whatever is already stored; the detector overwrites it on the heartbeat.
+             !connection.autoDetect && host == null ->
+-                "Target IP must be a dotted IPv4 address, e.g. 192.168.4.1"
+-            !connection.autoDetect && port == null -> "Target Port must be between 1 and 65535"
+-            !connection.autoDetect && systemId == null -> "Target System ID must be between 1 and 255"
++                "IP-адрес цели должен быть в формате IPv4, например 192.168.4.1"
++            !connection.autoDetect && port == null -> "Порт цели должен быть от 1 до 65535"
++            !connection.autoDetect && systemId == null -> "ID целевой системы должен быть от 1 до 255"
+             else -> null
+         }
+         if (error != null) {
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/Connection.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/Connection.kt
+@@ -59,7 +59,7 @@
+ 
+         Spacer(modifier = Modifier.height(16.dp))
+ 
+-        SettingsLabel("Listen Port")
++        SettingsLabel("Порт прослушивания")
+ 
+         SettingsTextField(
+             value = state.listenPort,
+@@ -71,7 +71,7 @@
+ 
+         Spacer(modifier = Modifier.height(12.dp))
+ 
+-        SettingsLabel("Target IP")
++        SettingsLabel("IP-адрес цели")
+ 
+         SettingsTextField(
+             value = state.host,
+@@ -83,7 +83,7 @@
+ 
+         Spacer(modifier = Modifier.height(12.dp))
+ 
+-        SettingsLabel("Target Port")
++        SettingsLabel("Порт цели")
+ 
+         SettingsTextField(
+             value = state.port,
+@@ -95,7 +95,7 @@
+ 
+         Spacer(modifier = Modifier.height(12.dp))
+ 
+-        SettingsLabel("Target System ID")
++        SettingsLabel("ID целевой системы")
+ 
+         SettingsTextField(
+             value = state.droneSystemId,
+@@ -107,7 +107,7 @@
+ 
+         Spacer(modifier = Modifier.height(12.dp))
+ 
+-        SettingsLabel("Target Component ID")
++        SettingsLabel("ID целевого компонента")
+ 
+         SettingsTextField(
+             value = state.droneComponentId,
+@@ -138,7 +138,7 @@
+             ),
+         ) {
+             Text(
+-                text = "Save Connection Settings",
++                text = "Сохранить настройки подключения",
+                 fontFamily = FontFamily.Monospace,
+             )
+         }
+@@ -165,7 +165,7 @@
+         )
+ 
+         Text(
+-            text = "Detect target ip/port/id from first received heartbeat",
++            text = "Определять IP-адрес, порт и ID цели по первому полученному heartbeat",
+             color = Color.White,
+             fontFamily = FontFamily.Monospace,
+             fontSize = 14.sp,
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/SettingsScreen.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/SettingsScreen.kt
+@@ -197,7 +197,7 @@
+         }
+ 
+         Text(
+-            text = "Settings",
++            text = "Настройки",
+             color = Color.White,
+             style = MaterialTheme.typography.titleMedium,
+             fontFamily = FontFamily.Monospace,
+@@ -221,7 +221,7 @@
+     ) {
+ 
+         SidebarItem(
+-            title = "CONNECTION",
++            title = "ПОДКЛЮЧЕНИЕ",
+             selected = selectedTab == SettingsScreenState.SettingsTab.Connection,
+             onClick = {
+                 onTabSelected(SettingsScreenState.SettingsTab.Connection)
+@@ -229,7 +229,7 @@
+         )
+ 
+         Text(
+-            text = "STICKS",
++            text = "СТИКИ",
+             modifier = Modifier
+                 .fillMaxWidth()
+                 .padding(horizontal = 16.dp, vertical = 6.dp),
+@@ -239,7 +239,7 @@
+         )
+ 
+         SidebarItem(
+-            title = "↳ SIZE",
++            title = "↳ РАЗМЕР",
+             selected = selectedTab == SettingsScreenState.SettingsTab.SticksSize,
+             paddingStart = 32.dp,
+             onClick = {
+@@ -248,7 +248,7 @@
+         )
+ 
+         SidebarItem(
+-            title = "↳ APPEARANCE",
++            title = "↳ ВНЕШНИЙ ВИД",
+             selected = selectedTab == SettingsScreenState.SettingsTab.SticksAppearance,
+             paddingStart = 32.dp,
+             onClick = {
+@@ -257,7 +257,7 @@
+         )
+ 
+         SidebarItem(
+-            title = "↳ CURVE",
++            title = "↳ КРИВАЯ",
+             selected = selectedTab == SettingsScreenState.SettingsTab.SticksCurve,
+             paddingStart = 32.dp,
+             onClick = {
+@@ -266,7 +266,7 @@
+         )
+ 
+         SidebarItem(
+-            title = "↳ THROTTLE",
++            title = "↳ ГАЗ",
+             selected = selectedTab == SettingsScreenState.SettingsTab.Throttle,
+             paddingStart = 32.dp,
+             onClick = {
+@@ -275,7 +275,7 @@
+         )
+ 
+         SidebarItem(
+-            title = "ABOUT",
++            title = "О ПРОГРАММЕ",
+             selected = selectedTab == SettingsScreenState.SettingsTab.About,
+             onClick = {
+                 onTabSelected(SettingsScreenState.SettingsTab.About)
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickAppearance.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickAppearance.kt
+@@ -61,22 +61,22 @@
+         verticalAlignment = Alignment.Top,
+     ) {
+         Column(modifier = Modifier.weight(1f)) {
+-            SectionTitle("Boundaries Visibility")
++            SectionTitle("Отображение границ")
+ 
+             SettingsCheckbox(
+-                text = "Show Circular Area",
++                text = "Показывать круглую область",
+                 checked = state.showCircularArea,
+                 onCheckedChange = { onShowCircularAreaChange() },
+             )
+ 
+             SettingsCheckbox(
+-                text = "Show Square Boundaries",
++                text = "Показывать квадратные границы",
+                 checked = state.showSquareArea,
+                 onCheckedChange = { onShowSquareAreaChange() },
+             )
+ 
+             SettingsCheckbox(
+-                text = "Show Circle Boundaries",
++                text = "Показывать круглые границы",
+                 checked = state.showCircleBoundaries,
+                 onCheckedChange = { onShowCircleBoundariesChange() },
+             )
+@@ -85,7 +85,7 @@
+         Spacer(modifier = Modifier.width(24.dp))
+ 
+         Column(modifier = Modifier.weight(1f)) {
+-            SectionTitle("Knobs Color")
++            SectionTitle("Цвет рукояток")
+ 
+             FlowRow(
+                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/Throttle.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/Throttle.kt
+@@ -39,15 +39,15 @@
+     ) {
+ 
+         Text(
+-            text = "Throttle Axis",
++            text = "Ось газа",
+             color = Color(0xFFAAAAAA),
+             style = MaterialTheme.typography.labelMedium,
+             modifier = Modifier.padding(bottom = 16.dp),
+         )
+ 
+         ThrottleModeOption(
+-            text = "Throttle is at the bottom and maps from 0 to 1000. " +
+-                "This is better suited for multirotor in stab/acro mode or for airplanes.",
++            text = "Газ находится в нижнем положении и имеет диапазон от 0 до 1000. " +
++                "Этот вариант подходит для мультироторных аппаратов в режимах STAB/ACRO, а также для самолётов.",
+             selected = !state.isCentered,
+             onSelect = { onThrottleCenteredChange(false) },
+         )
+@@ -55,9 +55,9 @@
+         Spacer(modifier = Modifier.height(8.dp))
+ 
+         ThrottleModeOption(
+-            text = "Throttle is centered and mapped from -1000 to 1000. " +
+-                "This is better suited for multirotor in althold/poshold mode, " +
+-                "mobile robots or games.",
++            text = "Газ находится по центру и имеет диапазон от -1000 до 1000. " +
++                "Этот вариант подходит для мультироторных аппаратов в режимах ALTHOLD/POSHOLD, " +
++                "мобильных роботов и игр.",
+             selected = state.isCentered,
+             onSelect = { onThrottleCenteredChange(true) },
+         )
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickCurve.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickCurve.kt
+@@ -70,10 +70,10 @@
+                     text = {
+                         Text(
+                             text = when (axis) {
+-                                SettingsScreenState.StickCurveSettingsState.StickAxis.Roll -> "ROLL"
+-                                SettingsScreenState.StickCurveSettingsState.StickAxis.Pitch -> "PITCH"
+-                                SettingsScreenState.StickCurveSettingsState.StickAxis.Yaw -> "YAW"
+-                                SettingsScreenState.StickCurveSettingsState.StickAxis.Throttle -> "THR"
++                                SettingsScreenState.StickCurveSettingsState.StickAxis.Roll -> "КРЕН"
++                                SettingsScreenState.StickCurveSettingsState.StickAxis.Pitch -> "ТАНГАЖ"
++                                SettingsScreenState.StickCurveSettingsState.StickAxis.Yaw -> "РЫСКАНИЕ"
++                                SettingsScreenState.StickCurveSettingsState.StickAxis.Throttle -> "ГАЗ"
+                             }
+                         )
+                     },
+@@ -96,7 +96,7 @@
+             ) {
+                 if (state.selectedAxis != SettingsScreenState.StickCurveSettingsState.StickAxis.Throttle) {
+                     SliderBlock(
+-                        title = "Expo",
++                        title = "Экспонента",
+                         value = params.expo,
+                         valueText = "${(params.expo * 100).toInt()}%",
+                         valueRange = 0f..1f,
+@@ -108,7 +108,7 @@
+                 }
+ 
+                 SliderBlock(
+-                    title = "Weight",
++                    title = "Вес",
+                     value = params.weight,
+                     valueText = "${(params.weight * 100).toInt()}%",
+                     valueRange = 0f..1f,
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickSize.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/StickSize.kt
+@@ -41,7 +41,7 @@
+     ) {
+ 
+         Text(
+-            text = "Joystick Size / Sensitivity",
++            text = "Размер и чувствительность джойстиков",
+             color = Color(0xFFAAAAAA),
+             fontSize = 12.sp,
+             fontFamily = FontFamily.Monospace,
+@@ -50,7 +50,7 @@
+         Spacer(Modifier.height(16.dp))
+ 
+         StickSlider(
+-            title = "Left",
++            title = "Левый",
+             factor = state.leftFactor,
+             onChange = onLeftStickFactorChanged,
+             onDragEnded = onLeftStickFactorDragEnded
+@@ -59,7 +59,7 @@
+         Spacer(Modifier.height(16.dp))
+ 
+         StickSlider(
+-            title = "Right",
++            title = "Правый",
+             factor = state.rightFactor,
+             onChange = onRightStickFactorChanged,
+             onDragEnded = onRightStickFactorDragEnded
+@@ -68,7 +68,7 @@
+         Spacer(Modifier.height(24.dp))
+ 
+         Text(
+-            text = "Adjust the physical area used by each joystick independently. Lower values make the sticks smaller and more sensitive.",
++            text = "Настройте рабочую область каждого стика отдельно. Меньшие значения уменьшают область стика и повышают чувствительность.",
+             color = Color(0xFF666666),
+             fontSize = 11.sp,
+             fontFamily = FontFamily.Monospace,
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/About.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/settings/compose/About.kt
+@@ -39,11 +39,11 @@
+             .verticalScroll(rememberScrollState())
+             .padding(24.dp),
+     ) {
+-        AboutLink(title = "Privacy Policy", icon = Icons.Default.PrivacyTip) {
++        AboutLink(title = "Политика конфиденциальности", icon = Icons.Default.PrivacyTip) {
+             uriHandler.openUri("https://goldarte.github.io/mavlink-joystick/privacy.html")
+         }
+ 
+-        AboutLink(title = "Source code", icon = Icons.Default.Code) {
++        AboutLink(title = "Исходный код", icon = Icons.Default.Code) {
+             uriHandler.openUri("https://github.com/goldarte/mavlink-joystick")
+         }
+ 
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/flight/compose/FlightScreen.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/flight/compose/FlightScreen.kt
+@@ -92,13 +92,13 @@
+                     .padding(bottom = 4.dp)
+             ) {
+                 JoystickAxisLabel(
+-                    text = "YAW",
++                    text = "РЫСКАНИЕ",
+                     modifier = Modifier.weight(1f),
+                     axisDirection = AxisDirection.Horizontal,
+                 )
+ 
+                 JoystickAxisLabel(
+-                    text = "THR",
++                    text = "ГАЗ",
+                     modifier = Modifier.weight(1f),
+                     axisDirection = AxisDirection.Vertical,
+                 )
+@@ -166,9 +166,9 @@
+ 
+                 Text(
+                     text = if (state.armed) {
+-                        "ARMED"
++                        "ВЗВЕДЁН"
+                     } else {
+-                        "DISARMED"
++                        "НЕ ВЗВЕДЁН"
+                     },
+                     color = if (state.armed) {
+                         Color(0xFFFF5252)
+@@ -224,9 +224,9 @@
+ 
+                 Text(
+                     text = if (state.armed) {
+-                        "DISARM"
++                        "СНЯТЬ"
+                     } else {
+-                        "ARM"
++                        "ВЗВЕСТИ"
+                     },
+                     color = Color.White,
+                     fontSize = 14.sp,
+@@ -244,7 +244,7 @@
+                 modifier = Modifier.fillMaxWidth(),
+                 verticalAlignment = Alignment.CenterVertically,
+             ) {
+-                val connectionStatus = state.connectionStatus?.let { "● $it" } ?: "○ NO LINK"
++                val connectionStatus = state.connectionStatus?.let { "● $it" } ?: "○ НЕТ СВЯЗИ"
+                 Text(
+                     text = connectionStatus,
+                     modifier = Modifier.weight(1f),
+@@ -267,7 +267,7 @@
+                     ),
+                 ) {
+                     Text(
+-                        text = "☰ MENU",
++                        text = "☰ МЕНЮ",
+                         color = Color(0xFFAAAAAA),
+                         fontSize = 10.sp,
+                         fontFamily = FontFamily.Monospace,
+@@ -299,12 +299,12 @@
+                     .padding(bottom = 4.dp)
+             ) {
+                 JoystickAxisLabel(
+-                    text = "ROLL",
++                    text = "КРЕН",
+                     modifier = Modifier.weight(1f),
+                     axisDirection = AxisDirection.Horizontal,
+                 )
+                 JoystickAxisLabel(
+-                    text = "PITCH",
++                    text = "ТАНГАЖ",
+                     modifier = Modifier.weight(1f),
+                     axisDirection = AxisDirection.Vertical,
+                 )
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/flight/compose/Compass.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/flight/compose/Compass.kt
+@@ -156,10 +156,10 @@
+             if (i % 90 == 0) {
+ 
+                 val label = when (i) {
+-                    0 -> "N"
+-                    90 -> "E"
+-                    180 -> "S"
+-                    270 -> "W"
++                    0 -> "С"
++                    90 -> "В"
++                    180 -> "Ю"
++                    270 -> "З"
+                     else -> ""
+                 }
+ 
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/menu/compose/MenuScreen.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/menu/compose/MenuScreen.kt
+@@ -66,17 +66,17 @@
+                 verticalAlignment = Alignment.CenterVertically
+             ) {
+                 MenuItem(
+-                    label = "MAVLINK JOYSTICK",
++                    label = "ДЖОЙСТИК MAVLINK",
+                     iconContent = { JoystickIcon() },
+                     onClick = onJoystickClick
+                 )
+                 MenuItem(
+-                    label = "MAVLINK CONSOLE",
++                    label = "КОНСОЛЬ MAVLINK",
+                     iconContent = { ConsoleIcon() },
+                     onClick = onConsoleClick
+                 )
+                 MenuItem(
+-                    label = "SETTINGS\n",
++                    label = "НАСТРОЙКИ\n",
+                     iconContent = { SettingsIcon() },
+                     onClick = onSettingsClick
+                 )
+--- a/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/console/compose/MavlinkConsoleScreen.kt
++++ b/shared/src/commonMain/kotlin/com/goldarte/mavlinkjoystick/ui/console/compose/MavlinkConsoleScreen.kt
+@@ -145,7 +145,7 @@
+             value = input,
+             onValueChange = onInputChange,
+             modifier = Modifier.weight(1f),
+-            placeholder = { Text("Type message...") },
++            placeholder = { Text("Введите сообщение...") },
+             singleLine = true,
+             colors = androidx.compose.material3.TextFieldDefaults.colors(
+                 focusedContainerColor = Color(0xFF2A2A2A),
+@@ -164,7 +164,7 @@
+                 containerColor = Color(0xFFFF5C8D)
+             )
+         ) {
+-            Text("SEND")
++            Text("ОТПРАВИТЬ")
+         }
+     }
+ }
+@@ -193,7 +193,7 @@
+         }
+ 
+         Text(
+-            text = "Mavlink Console",
++            text = "Консоль MAVLink",
+             color = Color.White,
+             style = MaterialTheme.typography.titleMedium,
+             fontFamily = FontFamily.Monospace,
